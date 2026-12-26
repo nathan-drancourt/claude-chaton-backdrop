@@ -45,6 +45,6 @@ export const register: Register = on => {
 
     const { Svg } = $.ui.resolve(e)
 
-    return <Svg source={NOISETTE_SVG} alt="Noisette, un chaton caramel, assis près de sa pelote parmi des fleurs" />
+    return <Svg source={NOISETTE_SVG} alt="Noisette, un chaton caramel, assis près de sa pelote sur fond léopard rose" />
   })
 }

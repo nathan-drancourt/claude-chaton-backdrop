@@ -1,24 +1,45 @@
 // Noisette : un chaton caramel original (yeux verts, foulard framboise) assis en bas à droite, avec sa pelote.
-// Tout est vectoriel, animé en CSS. Le milieu reste vide pour laisser lire la conversation.
+// Tout est vectoriel, animé en CSS. Un voile clair au milieu laisse lire la conversation.
 
-const FLOWER = `<g id="fl"><circle cx="0" cy="-11" r="9"/><circle cx="10" cy="-3" r="9"/><circle cx="6" cy="9" r="9"/><circle cx="-6" cy="9" r="9"/><circle cx="-10" cy="-3" r="9"/><circle r="6" fill="#ffd66b"/></g>`
+// Imprimé léopard rose : une tuile de 360 x 360 répétée. Chaque tache est un coeur clair entouré de deux ou trois arcs épais.
+const TILE = 360
 
-// [x, y, échelle, couleur, durée, retard]
-const FLOWERS: [number, number, number, string, number, number][] = [
-  [110, 150, 1.3, '#f7b3c2', 11, 0],
-  [300, 760, 0.9, '#c9b8f0', 14, -3],
-  [190, 470, 0.7, '#a8dcc9', 12, -6],
-  [520, 110, 0.8, '#ffd0a6', 15, -2],
-  [1010, 90, 1.0, '#c9b8f0', 13, -8],
-  [1430, 190, 1.4, '#f7b3c2', 16, -5],
-  [1510, 480, 0.7, '#a8dcc9', 12, -1],
-  [620, 900, 1.1, '#ffd0a6', 17, -9],
-]
+function leopard(): string {
+  let seed = 7
+  const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647
+  let out = ''
 
-const flowers = FLOWERS.map(
-  ([x, y, k, color, t, d]) =>
-    `<g transform="translate(${x} ${y}) scale(${k})" opacity="0.6"><g style="animation:float ${t}s ease-in-out ${d}s infinite alternate"><use href="#fl" fill="${color}"/></g></g>`,
-).join('\n')
+  for (let row = 0; row < 5; row++) {
+    for (let col = 0; col < 5; col++) {
+      const x = Math.round(col * 72 + (row % 2) * 36 + (rnd() - 0.5) * 22)
+      const y = Math.round(row * 72 + 36 + (rnd() - 0.5) * 22)
+      const r = 17 + rnd() * 10
+      let angle = rnd() * 6.28
+      const at = (t: number, k: number) => `${Math.round(Math.cos(t) * r * k)} ${Math.round(Math.sin(t) * r * k * 0.8)}`
+      const turn = Math.round(rnd() * 180)
+      let spot = `<ellipse rx="${Math.round(r * 0.7)}" ry="${Math.round(r * 0.5)}" fill="#f77fb6"/>`
+      const arcs = rnd() > 0.5 ? 3 : 2
+
+      for (let i = 0; i < arcs; i++) {
+        const span = arcs === 3 ? 1.2 + rnd() * 0.4 : 2 + rnd() * 0.6
+        const width = Math.round(r * (0.34 + rnd() * 0.2))
+        spot += `<path d="M${at(angle, 1)}Q${at(angle + span / 2, 1.45)} ${at(angle + span, 1)}" stroke-width="${width}"/>`
+        angle += 6.28 / arcs
+      }
+
+      // La tache est répétée sur les bords pour que la tuile se raccorde sans couture.
+      for (const dx of [-TILE, 0, TILE]) {
+        for (const dy of [-TILE, 0, TILE]) {
+          if (x + dx > -40 && x + dx < TILE + 40 && y + dy > -40 && y + dy < TILE + 40) {
+            out += `<g transform="translate(${x + dx} ${y + dy}) rotate(${turn})">${spot}</g>`
+          }
+        }
+      }
+    }
+  }
+
+  return `<pattern id="leo" width="${TILE}" height="${TILE}" patternUnits="userSpaceOnUse"><rect width="${TILE}" height="${TILE}" fill="#fbc4dc"/><g fill="none" stroke="#e22d86" stroke-linecap="round">${out}</g></pattern>`
+}
 
 const EYE = (x: number) =>
   `<g class="eye" style="transform-origin:${x}px 0px"><ellipse cx="${x}" cy="0" rx="17" ry="21" fill="#4f9d6b"/><ellipse cx="${x}" cy="1" rx="8" ry="16" fill="#33241d"/><circle cx="${x - 5}" cy="-8" r="5" fill="#fff"/></g>`
@@ -34,15 +55,12 @@ export const NOISETTE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 
   @keyframes breathe{from{transform:scale(1,1)}to{transform:scale(1.012,1.022)}}
   @keyframes flick{0%,90%,96%,100%{transform:rotate(0deg)}93%{transform:rotate(9deg)}}
   @keyframes roll{from{transform:rotate(-25deg)}to{transform:rotate(35deg)}}
-  @keyframes float{from{transform:translate(0px,-14px) rotate(-12deg)}to{transform:translate(8px,16px) rotate(14deg)}}
   @media (prefers-reduced-motion: reduce){*{animation:none !important}}
 </style>
-<defs>${FLOWER}</defs>
-<rect width="1600" height="1000" fill="#fffdfc"/>
-<ellipse cx="1380" cy="820" rx="430" ry="330" fill="#ffe3d3" opacity="0.6"/>
-<ellipse cx="140" cy="140" rx="380" ry="260" fill="#f3e6fb" opacity="0.6"/>
-<ellipse cx="800" cy="1090" rx="1200" ry="190" fill="#fbdfc9" opacity="0.7"/>
-${flowers}
+<defs>${leopard()}<linearGradient id="veil"><stop offset="0" stop-color="#fff0f6" stop-opacity="0"/><stop offset="0.22" stop-color="#fff0f6" stop-opacity="0.82"/><stop offset="0.78" stop-color="#fff0f6" stop-opacity="0.82"/><stop offset="1" stop-color="#fff0f6" stop-opacity="0"/></linearGradient></defs>
+<rect width="1600" height="1000" fill="url(#leo)"/>
+<rect x="200" width="1200" height="1000" fill="url(#veil)"/>
+<ellipse cx="1360" cy="850" rx="260" ry="200" fill="#fff0f6" opacity="0.9"/>
 <g transform="translate(1365 780)">
   <ellipse cx="0" cy="152" rx="170" ry="22" fill="#8a5a3c" opacity="0.14"/>
   <g class="tail"><path d="M70 120C170 150 205 60 160 10" fill="none" stroke="#e29a5b" stroke-width="38" stroke-linecap="round"/><path d="M172 38C171 27 167 18 160 10" fill="none" stroke="#fff3e2" stroke-width="38" stroke-linecap="round"/></g>

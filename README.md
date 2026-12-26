@@ -2,7 +2,7 @@
 
 ![Noisette, le chaton du fond](docs/rendu.png)
 
-Noisette est un chaton caramel original qui s'installe en fond animé derrière tes conversations dans Claude Desktop (onglet Code). Il cligne des yeux, remue la queue et surveille sa pelote pendant que des fleurs flottent autour de lui. Le milieu de l'écran reste dégagé pour la lecture. Le thème est clair.
+Noisette est un chaton caramel original qui s'installe en fond animé derrière tes conversations dans Claude Desktop (onglet Code). Il cligne des yeux, remue la queue et surveille sa pelote sur un imprimé léopard rose. Un voile clair au milieu de l'écran garde le texte lisible. Le thème est clair.
 
 ## Installation
 
