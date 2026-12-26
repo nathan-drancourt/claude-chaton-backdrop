@@ -1,0 +1,8 @@
+{
+  "name": "claude-chaton-backdrop",
+  "description": "Fond animé du chaton Noisette pour Claude Desktop.",
+  "owner": { "name": "nathan-drancourt" },
+  "plugins": [
+    { "name": "chaton-backdrop", "source": "./", "description": "Noisette, un chaton original, en fond animé derrière les conversations de Claude Desktop." }
+  ]
+}
