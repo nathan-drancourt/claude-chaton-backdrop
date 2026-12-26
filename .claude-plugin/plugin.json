@@ -1,7 +1,0 @@
-{
-  "name": "chaton-backdrop",
-  "version": "1.1.0",
-  "description": "Noisette, un chaton original, en fond animé tout doux derrière les conversations de Claude Desktop.",
-  "author": { "name": "nathan-drancourt" },
-  "license": "Apache-2.0"
-}
